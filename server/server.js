@@ -11,32 +11,32 @@ const app = express();
 // Connect to Cloudinary
 await connectCloudinary();
 
-// Allowed origins
+// Allowed origins (frontend URLs)
 const allowedOrigins = [
-  "https://ai-saas-flowai-1i4h.vercel.app", // frontend deployed on Vercel
+  "https://ai-saas-flowai-1i4h.vercel.app", // your deployed frontend
   "http://localhost:5173", // local dev
   "http://localhost:3000", // React dev server
 ];
 
+// CORS middleware
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests with no origin (like mobile apps, curl, Postman)
-      if (!origin) return callback(null, true);
-
+      if (!origin) return callback(null, true); // allow non-browser requests
       if (allowedOrigins.includes(origin)) {
-        callback(null, true);
+        return callback(null, true);
       } else {
         console.warn("Blocked by CORS:", origin);
-        callback(new Error("Not allowed by CORS"));
+        return callback(new Error("Not allowed by CORS"));
       }
     },
-    credentials: true, // allow cookies / auth headers
+    credentials: true, // important for Clerk auth cookies
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "x-clerk-signature"],
   })
 );
 
+// JSON body parser
 app.use(express.json());
 
 // Clerk middleware
@@ -49,7 +49,7 @@ app.get("/", (req, res) => res.send("Server is Live!"));
 app.use("/api/ai", requireAuth(), aiRouter);
 app.use("/api/user", requireAuth(), userRouter);
 
-// Server
+// Start server
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
