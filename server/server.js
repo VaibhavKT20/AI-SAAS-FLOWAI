@@ -14,11 +14,10 @@ await connectCloudinary();
 // Allowed origins (frontend URLs)
 const allowedOrigins = [
   "https://ai-saas-flowai-1i4h.vercel.app", // your deployed frontend
-  "http://localhost:5173", // local dev
-  "http://localhost:3000", // React dev server
+  "http://localhost:5173", // local dev frontend
+  "http://localhost:3000",
 ];
 
-// CORS middleware
 app.use(
   cors({
     origin: function (origin, callback) {
@@ -26,31 +25,32 @@ app.use(
       if (allowedOrigins.includes(origin)) {
         return callback(null, true);
       } else {
-        console.warn("Blocked by CORS:", origin);
         return callback(new Error("Not allowed by CORS"));
       }
     },
-    credentials: true, // important for Clerk auth cookies
+    credentials: true, // allow cookies/auth headers
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "x-clerk-signature"],
+    allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 
-// JSON body parser
 app.use(express.json());
 
 // Clerk middleware
 app.use(clerkMiddleware());
 
-// Public route
+// Default route
 app.get("/", (req, res) => res.send("Server is Live!"));
 
-// Protect API routes
-app.use("/api/ai", requireAuth(), aiRouter);
-app.use("/api/user", requireAuth(), userRouter);
+// Protect routes with requireAuth
+app.use(requireAuth());
 
-// Start server
+// Routes
+app.use("/api/ai", aiRouter);
+app.use("/api/user", userRouter);
+
+// Port setup
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`Server is running on port ${PORT}`);
 });
