@@ -13,7 +13,7 @@ await connectCloudinary();
 
 // Allowed origins
 const allowedOrigins = [
-  "https://ai-saas-flowai-1i4h-git-main-vaibhavkt20s-projects.vercel.app",
+  "https://ai-saas-flowai-1i4h.vercel.app",
   "http://localhost:5173",
   "http://localhost:3000",
 ];
